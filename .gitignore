@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Custom / Reference Files
+*.pdf
+*.txt
+*.html
+*.png
+!public/*.png
+stitch_screenshot.png
+portfolio-site/
