@@ -1,177 +1,146 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
-const CODE_LINES = [
-  { text: '#include <bits/stdc++.h>', color: 'text-[#c586c0]' },
-  { text: 'using namespace std;', color: 'text-[#9cdcfe]' },
-  { text: '', color: '' },
-  { text: '#define int long long', color: 'text-[#c586c0]' },
-  { text: '#define endl "\\n"', color: 'text-[#c586c0]' },
-  { text: '#define MOD 1000000007', color: 'text-[#c586c0]' },
-  { text: '', color: '' },
-  { text: 'void solve() {', color: 'text-[#dcdcaa]' },
-  { text: '    // Initializing portfolio...', color: 'text-[#6a9955]' },
-  { text: '    string name = "SOHAM_MARGAJ";', color: 'text-[#ce9178]' },
-  { text: '    string role = "CP_ENTHUSIAST";', color: 'text-[#ce9178]' },
-  { text: '    int problems_solved = 500;', color: 'text-[#b5cea8]' },
-  { text: '    cout << name << " :: READY" << endl;', color: 'text-[#9cdcfe]' },
-  { text: '}', color: 'text-[#dcdcaa]' },
-  { text: '', color: '' },
-  { text: 'int32_t main() {', color: 'text-[#dcdcaa]' },
-  { text: '    ios::sync_with_stdio(0);', color: 'text-[#9cdcfe]' },
-  { text: '    cin.tie(0);', color: 'text-[#9cdcfe]' },
-  { text: '    int t; cin >> t;', color: 'text-[#9cdcfe]' },
-  { text: '    while(t--) solve();', color: 'text-[#c586c0]' },
-  { text: '    return 0;', color: 'text-[#b5cea8]' },
-  { text: '}', color: 'text-[#dcdcaa]' },
-];
+const FULL_TEMPLATE = `#include <bits/stdc++.h>
+using namespace std;
+
+// ---------- TYPEDEFS ----------
+using ll = long long;
+using ld = long double;
+
+const ll INF = 1e18;
+const ll MOD = 1e9 + 7;
+
+// ---------- MACROS ----------
+#define fast_io() ios::sync_with_stdio(0); cin.tie(0); cout.tie(0)
+#define pb push_back
+#define fi first
+#define se second
+#define all(v) (v).begin(), (v).end()
+#define sfor(i, x, y) for (ll i = (x); i < (y); ++i)
+
+// ---------- DEBUG ----------
+template<typename T>
+ostream& operator<<(ostream& os, const vector<T>& v) {
+    os << "[";
+    for (size_t i = 0; i < v.size(); ++i) {
+        os << v[i];
+        if (i + 1 < v.size()) os << ", ";
+    }
+    return os << "]";
+}
+
+
+
+// ---------- SOLVE ----------
+void solve() {
+    ll n; cin >> n;
+    vector<ll> v(n);
+    sfor(i, 0, n) cin >> v[i];
+    
+    // Core logic initialized
+    cout << "SOHAM_MARGAJ :: READY -> [OK]\n";
+}
+
+int main() {
+    fast_io();
+    ll t = 1; cin >> t;
+    while (t--) solve();
+    return 0;
+}
+`;
 
 export default function LoadingScreen({ onComplete }: { onComplete: () => void }) {
-  const [visibleLines, setVisibleLines] = useState(0);
-  const [currentCharIndex, setCurrentCharIndex] = useState(0);
-  const [isCompiling, setIsCompiling] = useState(false);
-  const [compileProgress, setCompileProgress] = useState(0);
+  const [displayedText, setDisplayedText] = useState("");
   const [fadeOut, setFadeOut] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const finishLoading = useCallback(() => {
     setFadeOut(true);
     setTimeout(onComplete, 800);
   }, [onComplete]);
 
-  // Typewriter effect
   useEffect(() => {
-    if (isCompiling) return;
-    if (visibleLines >= CODE_LINES.length) {
-      setIsCompiling(true);
-      return;
-    }
+    let index = 0;
+    const charsPerFrame = 8; // Slower, more readable chunking
+    
+    const interval = setInterval(() => {
+      // Simulate human grouping / terminal packet bursts
+      const burst = charsPerFrame + Math.floor(Math.random() * 6);
+      index += burst;
+      
+      if (index >= FULL_TEMPLATE.length) {
+        setDisplayedText(FULL_TEMPLATE);
+        clearInterval(interval);
+        setTimeout(finishLoading, 1500);
+      } else {
+        setDisplayedText(FULL_TEMPLATE.substring(0, index));
+      }
+      
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      }
+    }, 16); 
+    
+    return () => clearInterval(interval);
+  }, [finishLoading]);
 
-    const currentLine = CODE_LINES[visibleLines];
-    if (currentLine.text === '') {
-      const timer = setTimeout(() => {
-        setVisibleLines(v => v + 1);
-        setCurrentCharIndex(0);
-      }, 80);
-      return () => clearTimeout(timer);
-    }
+  // Single-pass regex syntax highlighting (One Dark / Hacker Theme)
+  const getHighlightedHtml = (code: string) => {
+    // Escape HTML first
+    const escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    
+    return escaped.split('\n').map(line => {
+      // Handle whole-line comments
+      if (line.trim().startsWith('//')) {
+        return `<span style="color: #5c6370; font-style: italic;">${line}</span>`;
+      }
+      
+      // Handle inline comments
+      let codePart = line;
+      let commentPart = '';
+      if (line.includes('//')) {
+        const parts = line.split('//');
+        codePart = parts.shift() || '';
+        commentPart = '//' + parts.join('//');
+      }
 
-    if (currentCharIndex < currentLine.text.length) {
-      const timer = setTimeout(() => {
-        setCurrentCharIndex(c => c + 1);
-      }, 15 + Math.random() * 25);
-      return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => {
-        setVisibleLines(v => v + 1);
-        setCurrentCharIndex(0);
-      }, 60);
-      return () => clearTimeout(timer);
-    }
-  }, [visibleLines, currentCharIndex, isCompiling]);
+      // Single regex for tokens to prevent rescanning HTML tags
+      const regex = /(#include|#define)|\b(using|namespace|template|typename|const|return|for|while|if|else|struct|class|public|private|operator|auto|function|inline)\b|\b(int|ll|ull|ld|void|bool|vector|pair|string|map|set|priority_queue|tree|null_type|less|rb_tree_tag|size_t|ostream|cin|cout|cerr|ios)\b|("[^"]*"|'.*?')|\b(\d+)\b|(&lt;|&gt;|&amp;|\+|-|\*|\/|%|=|!|\||\^|~|\?|:|\(|\)|\[|\]|\{|\}|,|;)/g;
 
-  // Compile animation
-  useEffect(() => {
-    if (!isCompiling) return;
-    if (compileProgress >= 100) {
-      const timer = setTimeout(finishLoading, 400);
-      return () => clearTimeout(timer);
-    }
-    const timer = setTimeout(() => {
-      setCompileProgress(p => Math.min(100, p + 3 + Math.random() * 8));
-    }, 40);
-    return () => clearTimeout(timer);
-  }, [isCompiling, compileProgress, finishLoading]);
+      let highlightedCode = codePart.replace(regex, (match, preprocessor, keyword, type, str, num, operator) => {
+        if (preprocessor) return `<span style="color: #c678dd">${match}</span>`; // Purple
+        if (keyword) return `<span style="color: #c678dd">${match}</span>`; // Purple
+        if (type) return `<span style="color: #e5c07b">${match}</span>`; // Yellow
+        if (str) return `<span style="color: #98c379">${match}</span>`; // Green
+        if (num) return `<span style="color: #d19a66">${match}</span>`; // Orange
+        if (operator) return `<span style="color: #56b6c2">${match}</span>`; // Cyan
+        return match;
+      });
+
+      if (commentPart) {
+        highlightedCode += `<span style="color: #5c6370; font-style: italic;">${commentPart}</span>`;
+      }
+
+      return highlightedCode;
+    }).join('\n');
+  };
 
   return (
     <div
-      className={`fixed inset-0 z-[200] bg-[#0a0a0a] flex items-center justify-center transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[200] bg-[#0f0f0f] transition-opacity duration-700 ease-in-out ${
         fadeOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <div className="max-w-2xl w-full mx-4">
-        {/* Terminal Window */}
-        <div className="border border-[#333] rounded-sm overflow-hidden shadow-2xl">
-          {/* Window Chrome */}
-          <div className="code-window-header px-4 py-3 flex items-center gap-3">
-            <div className="flex gap-2">
-              <div className="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
-              <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-              <div className="w-3 h-3 rounded-full bg-[#27c93f]"></div>
-            </div>
-            <span className="text-xs font-mono text-[#666] ml-2">
-              soham_portfolio.cpp — g++ -O2 -std=c++17
-            </span>
-          </div>
-
-          {/* Code Area */}
-          <div className="bg-[#0d0d0d] p-6 font-mono text-sm leading-relaxed min-h-[400px]">
-            {/* Line numbers + code */}
-            {CODE_LINES.map((line, i) => {
-              if (i > visibleLines) return null;
-              const isCurrentLine = i === visibleLines;
-              const displayText = isCurrentLine
-                ? line.text.substring(0, currentCharIndex)
-                : line.text;
-
-              return (
-                <div key={i} className="flex gap-4">
-                  <span className="text-[#555] select-none w-6 text-right text-xs leading-relaxed">
-                    {i + 1}
-                  </span>
-                  <span className={`${line.color || 'text-[#d4d4d4]'}`}>
-                    {displayText}
-                    {isCurrentLine && !isCompiling && (
-                      <span
-                        className="inline-block w-2 h-4 bg-signal-green ml-[1px] align-middle"
-                        style={{ animation: 'typewriter-blink 0.8s step-end infinite' }}
-                      />
-                    )}
-                  </span>
-                </div>
-              );
-            })}
-
-            {/* Compile Progress */}
-            {isCompiling && (
-              <div className="mt-6 space-y-2">
-                <div className="flex gap-4">
-                  <span className="text-[#555] select-none w-6 text-right text-xs">$</span>
-                  <span className="text-signal-green">
-                    Compiling soham_portfolio.cpp...
-                  </span>
-                </div>
-                <div className="ml-10">
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 h-1 bg-[#222] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-signal-green rounded-full transition-all duration-100"
-                        style={{ width: `${compileProgress}%` }}
-                      />
-                    </div>
-                    <span className="text-signal-green text-xs font-mono w-10 text-right">
-                      {Math.round(compileProgress)}%
-                    </span>
-                  </div>
-                </div>
-                {compileProgress >= 100 && (
-                  <div className="flex gap-4">
-                    <span className="text-[#555] select-none w-6 text-right text-xs">$</span>
-                    <span className="text-signal-green font-bold">
-                      ✓ SOHAM_MARGAJ :: PORTFOLIO_READY
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Bottom hint */}
-        <div className="text-center mt-6">
-          <span className="text-[#444] text-xs font-mono tracking-widest uppercase">
-            {isCompiling ? 'Compiling...' : 'Writing code...'}
-          </span>
+      <div 
+        ref={scrollRef}
+        className="w-full h-full p-8 md:pl-[10%] pt-[3.75rem] overflow-hidden bg-[#0f0f0f] font-mono text-xs md:text-sm leading-relaxed text-[#abb2bf] whitespace-pre-wrap select-none scroll-smooth"
+        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+      >
+        <div className="max-w-[1200px]">
+          <span dangerouslySetInnerHTML={{ __html: getHighlightedHtml(displayedText) }} />
+          <span className="inline-block w-2.5 h-4 md:h-5 bg-[#56b6c2] align-middle ml-1 animate-pulse" />
         </div>
       </div>
     </div>

@@ -30,15 +30,15 @@ const PROJECTS = [
 
 export default function ProjectsSection() {
   return (
-    <section id="work" className="py-32 md:py-40 px-6 md:px-12 lg:px-20 overflow-hidden">
-      <div className="mx-auto w-full" style={{ maxWidth: 1200 }}>
+    <section id="work" className="min-h-screen py-20 px-6 md:px-12 lg:px-20 overflow-hidden flex flex-col justify-center">
+      <div className="mx-auto w-full">
         {/* Header */}
         <div className="flex flex-col mb-16 md:mb-20">
           <span className="font-mono text-xs text-signal-green uppercase tracking-widest block mb-3">
             // 02. Projects
           </span>
           <h2 className="text-3xl md:text-5xl font-headline font-bold tracking-tight">
-            SELECTED_WORKS
+            PROJECTS
           </h2>
           <div className="w-24 h-[2px] bg-signal-green mt-5" />
         </div>

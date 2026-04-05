@@ -1,6 +1,53 @@
 'use client';
 
-export default function HeroSection() {
+import { useState, useEffect } from 'react';
+
+export default function HeroSection({ isReady = true }: { isReady?: boolean }) {
+  const [text1, setText1] = useState('');
+  const [text2, setText2] = useState('');
+  const [phase, setPhase] = useState<'typing1' | 'typing2' | 'done'>('typing1');
+  const [showCursor, setShowCursor] = useState(true);
+
+  // Typewriter effect
+  useEffect(() => {
+    if (!isReady) return;
+
+    const target1 = "SOHAM";
+    const target2 = "MARGAJ";
+    const delay = 120; // ms per char
+
+    if (phase === 'typing1') {
+      if (text1.length < target1.length) {
+        const timeout = setTimeout(() => {
+          setText1(target1.slice(0, text1.length + 1));
+        }, delay);
+        return () => clearTimeout(timeout);
+      } else {
+        setTimeout(() => setPhase('typing2'), delay * 2);
+      }
+    } else if (phase === 'typing2') {
+      if (text2.length < target2.length) {
+        const timeout = setTimeout(() => {
+          setText2(target2.slice(0, text2.length + 1));
+        }, delay);
+        return () => clearTimeout(timeout);
+      } else {
+        setPhase('done');
+      }
+    }
+  }, [text1, text2, phase, isReady]);
+
+  // Blinking cursor effect
+  useEffect(() => {
+    if (phase === 'done') {
+      const interval = setInterval(() => {
+        setShowCursor((prev) => !prev);
+      }, 530);
+      return () => clearInterval(interval);
+    } else {
+      setShowCursor(true); // Solid cursor while typing
+    }
+  }, [phase]);
   return (
     <section
       id="home"
@@ -26,10 +73,16 @@ export default function HeroSection() {
             </span>
           </div>
 
-          <h1 className="text-5xl sm:text-6xl md:text-8xl font-headline font-bold tracking-tighter leading-[0.9]">
-            SOHAM
+          <h1 className="text-5xl sm:text-6xl md:text-8xl font-headline font-bold tracking-tighter leading-[0.9] min-h-[120px] md:min-h-[200px]">
+            {text1}
+            {(phase === 'typing1' || (!text1 && isReady)) && (
+              <span className={`inline-block w-[0.15em] h-[0.7em] bg-white translate-y-[10%] ml-2 ${!showCursor ? 'opacity-0' : 'opacity-100'}`}></span>
+            )}
             <br />
-            <span className="text-signal-green">MARGAJ</span>
+            <span className="text-signal-green">{text2}</span>
+            {(phase !== 'typing1' || text1.length > 0) && (
+              <span className={`inline-block w-[0.15em] h-[0.7em] bg-signal-green translate-y-[10%] ml-2 transition-opacity duration-100 ${!showCursor ? 'opacity-0' : 'opacity-100'}`}></span>
+            )}
           </h1>
 
           <p className="text-lg md:text-xl font-mono text-on-surface-variant max-w-md leading-relaxed">

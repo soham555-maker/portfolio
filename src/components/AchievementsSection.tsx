@@ -35,8 +35,8 @@ const ACHIEVEMENTS = [
 
 export default function AchievementsSection() {
   return (
-    <section id="achievements" className="py-32 md:py-40 px-6 md:px-12 lg:px-20 bg-surface-lowest relative">
-      <div className="mx-auto w-full" style={{ maxWidth: 1200 }}>
+    <section id="achievements" className="min-h-screen py-20 px-6 md:px-12 lg:px-20 bg-surface-lowest relative flex flex-col justify-center">
+      <div className="mx-auto w-full">
         {/* Header */}
         <div className="mb-16 md:mb-20">
           <span className="font-mono text-xs text-signal-green uppercase tracking-widest block mb-3">
